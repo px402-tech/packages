@@ -1,6 +1,7 @@
 # Contributing
 
-Thanks for looking. Issues and pull requests are welcome.
+Thanks for looking. Issues and pull requests are welcome. Open an issue with one of the
+[forms](https://github.com/px402-tech/packages/issues/new/choose); a pull request starts from the template.
 
 ## How this repository is built
 

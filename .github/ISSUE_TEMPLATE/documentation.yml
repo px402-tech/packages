@@ -1,0 +1,23 @@
+name: Documentation
+description: A README or code comment is wrong, unclear or missing
+labels: [documentation]
+body:
+  - type: input
+    id: location
+    attributes:
+      label: Where
+      description: The file or a link to it.
+      placeholder: packages/cli/README.md
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What is wrong or missing
+      description: Remove passphrases, keys, seeds, tokens and API keys from anything you paste.
+    validations:
+      required: true
+  - type: textarea
+    id: suggestion
+    attributes:
+      label: Suggested text

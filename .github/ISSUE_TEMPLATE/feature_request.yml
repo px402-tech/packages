@@ -1,0 +1,46 @@
+name: Feature request
+description: Suggest a change to the CLI, the SDK or the types
+labels: [enhancement]
+body:
+  - type: dropdown
+    id: package
+    attributes:
+      label: Package
+      options:
+        - "@px402-tech/cli"
+        - "@px402-tech/sdk"
+        - "@px402-tech/types"
+        - Not sure
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What are you trying to do, and what stops you today?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed change
+      description: The command, function or type you would like, with an example of using it.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives you considered
+  - type: dropdown
+    id: server
+    attributes:
+      label: Does the px402 server need to change too?
+      description: >-
+        A new field on the wire, a new error code or a new endpoint needs the server. Such a change is agreed in an issue
+        before any pull request.
+      options:
+        - "No"
+        - "Yes"
+        - Not sure
+    validations:
+      required: true

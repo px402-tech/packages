@@ -1,0 +1,87 @@
+name: Bug report
+description: Something in the CLI, the SDK or the types does not work as documented
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Never paste a secret.** Remove passphrases, private keys, seeds, sign-in tokens and your Helius API key (it is
+        part of `PX402_HELIUS_RPC_URL`) from everything below, including logs and screenshots.
+
+        If this lets someone take funds, read a key, get past a spending cap or pay twice, do not open an issue: use the
+        [private security form](https://github.com/px402-tech/packages/security/advisories/new).
+  - type: dropdown
+    id: package
+    attributes:
+      label: Package
+      options:
+        - "@px402-tech/cli"
+        - "@px402-tech/sdk"
+        - "@px402-tech/types"
+        - Not sure
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version or commit
+      description: The package version, or the output of `git rev-parse --short HEAD` if you run from a checkout.
+      placeholder: 0.1.0
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Bun version and operating system
+      description: The output of `bun --version`, and your operating system.
+      placeholder: Bun 1.4.4, macOS 15
+    validations:
+      required: true
+  - type: dropdown
+    id: mode
+    attributes:
+      label: How you were using it
+      options:
+        - Agent wallet (local key)
+        - Hosted agent (`px402 hosted`)
+        - Provider or admin commands
+        - As a library
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: The commands or the smallest code that shows the problem, with secrets removed.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened
+      description: The full error with its code (for example `SDK_CAP_EXCEEDED`) and the `traceId` if the server sent one.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: payment
+    attributes:
+      label: Did money move?
+      description: >-
+        For a payment, deposit or withdrawal: whether the balance changed, and whether the call was served. A devnet
+        transaction signature is public on chain and links this report to your wallet, so share it only if you accept that.
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before submitting
+      options:
+        - label: I removed passphrases, keys, seeds, tokens and API keys from this report.
+          required: true
+        - label: This is not a security vulnerability.
+          required: true
