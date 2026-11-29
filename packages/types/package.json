@@ -1,0 +1,37 @@
+{
+  "name": "@px402-tech/types",
+  "version": "0.1.0",
+  "description": "Wire types and zod schemas of the public px402 API",
+  "homepage": "https://github.com/px402-tech/packages/tree/main/packages/types#readme",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/px402-tech/packages.git",
+    "directory": "packages/types"
+  },
+  "files": [
+    "src",
+    "README.md",
+    "LICENSE"
+  ],
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./turnkey": "./src/turnkey.ts"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@x402/core": "2.30.0"
+  },
+  "engines": {
+    "bun": ">=1.4.4"
+  }
+}

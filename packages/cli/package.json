@@ -1,0 +1,33 @@
+{
+  "name": "@px402-tech/cli",
+  "version": "0.1.0",
+  "description": "The px402 command: private x402 agent wallet and provider platform CLI",
+  "homepage": "https://github.com/px402-tech/packages/tree/main/packages/cli#readme",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/px402-tech/packages.git",
+    "directory": "packages/cli"
+  },
+  "bin": {
+    "px402": "./bin/px402.ts"
+  },
+  "files": [
+    "bin",
+    "README.md",
+    "LICENSE"
+  ],
+  "type": "module",
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@px402-tech/sdk": "workspace:*"
+  },
+  "engines": {
+    "bun": ">=1.4.4"
+  }
+}

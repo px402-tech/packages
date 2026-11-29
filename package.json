@@ -1,0 +1,23 @@
+{
+  "name": "px402-packages",
+  "version": "0.0.0",
+  "private": true,
+  "workspaces": [
+    "packages/*"
+  ],
+  "type": "module",
+  "scripts": {
+    "typecheck": "bun run --filter '*' typecheck",
+    "test": "bun test",
+    "lint": "oxlint --deny-warnings",
+    "format": "oxfmt --write",
+    "format:check": "oxfmt --check"
+  },
+  "devDependencies": {
+    "@types/bun": "1.4.4",
+    "oxfmt": "0.78.0",
+    "oxlint": "1.93.0",
+    "typescript": "5.9.3"
+  },
+  "packageManager": "bun@1.4.4"
+}
