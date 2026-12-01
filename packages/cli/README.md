@@ -3,8 +3,11 @@
 The `px402` command for agents and API providers on px402.
 
 ```bash
-bun add -g @px402-tech/cli
+npm install -g @px402-tech/cli
 ```
+
+Or `pnpm add -g`, `yarn global add` (Yarn 1) or `bun add -g`. To run it once without installing:
+`npx @px402-tech/cli --help` (also `pnpm dlx`, `yarn dlx`, `bunx`).
 
 Agent (keys stay on your machine; there is no px402 login):
 
@@ -55,6 +58,6 @@ Provider (signed with your Turnkey sub-org's root API key, imported once): `px40
 listed in the `@px402-tech/sdk` README.
 
 Funding with `deposit` is visible on chain; payments after it are private transfers. The CLI sends no telemetry.
-Requires Bun 1.4.4 or later.
+Requires Node 22.13 or later, or Bun 1.4.4 or later.
 
 License: Apache-2.0.

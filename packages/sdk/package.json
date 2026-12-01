@@ -10,23 +10,28 @@
     "directory": "packages/sdk"
   },
   "files": [
-    "src",
+    "dist",
     "README.md",
     "LICENSE"
   ],
   "type": "module",
+  "types": "./dist/index.d.ts",
   "exports": {
-    ".": "./src/index.ts"
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
   },
   "publishConfig": {
     "access": "public"
   },
   "scripts": {
-    "typecheck": "tsc -p tsconfig.json"
+    "typecheck": "tsc -p tsconfig.json",
+    "prepublishOnly": "bun ../../scripts/build.ts"
   },
   "dependencies": {
     "@heliuslabs/spr": "0.9.0-alpha",
-    "@px402-tech/types": "workspace:*",
+    "@px402-tech/types": "0.1.0",
     "@solana/kit": "8.6.0",
     "@x402/core": "2.30.0",
     "@x402/fetch": "2.30.0",
@@ -36,6 +41,7 @@
     "hono": "4.13.18"
   },
   "engines": {
-    "bun": ">=1.4.4"
+    "bun": ">=1.4.4",
+    "node": "^22.13.0 || >=24"
   }
 }

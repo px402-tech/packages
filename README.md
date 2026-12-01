@@ -16,17 +16,34 @@ machine, so anyone can read what touches their keys.
 
 ## Requirements
 
-[Bun](https://bun.sh) 1.4.4 or later. The SDK keeps its payment journal in `bun:sqlite`, and the packages ship
-TypeScript source, so Node is not supported yet.
+[Node](https://nodejs.org) 22.13 or later, or [Bun](https://bun.sh) 1.4.4 or later. Install with npm, pnpm, Yarn or Bun.
+The packages are ES modules with TypeScript declarations. Nothing is compiled on install: the payment journal uses the
+SQLite built into the runtime (`node:sqlite` or `bun:sqlite`).
+
+Node calls its built-in SQLite experimental. The `px402` command hides that one warning; a program that uses the SDK
+on Node may see it once.
 
 ## Quick start
+
+Install the command with the package manager you use:
+
+```bash
+npm install -g @px402-tech/cli
+```
+
+```bash
+pnpm add -g @px402-tech/cli
+```
+
+```bash
+yarn global add @px402-tech/cli
+```
 
 ```bash
 bun add -g @px402-tech/cli
 ```
 
-Or run the command from a checkout of this repository: `bun install`, then `bun packages/cli/bin/px402.ts` wherever
-the examples say `px402`.
+`yarn global` is Yarn 1; with Yarn 2 or later, run it without installing: `yarn dlx @px402-tech/cli --help`.
 
 The wallet commands need your own Helius RPC URL, and paying also needs a price ceiling and the origins you allow:
 
@@ -48,7 +65,7 @@ px402 --help
 
 The [CLI README](packages/cli/README.md) continues from here: fund the address, deposit, set spending caps and pay.
 
-As a library:
+As a library, add `@px402-tech/sdk` (`npm install`, `pnpm add`, `yarn add` or `bun add`):
 
 ```ts
 import { join } from "node:path";
@@ -91,7 +108,9 @@ no allowed origin set it refuses every payment (`SDK_ORIGIN_NOT_ALLOWED`).
 
 ## Verified on devnet
 
-Checked on 2026-11-25 (UTC) with this repository's `px402` command and an agent profile funded beforehand:
+Checked on 2026-11-25 (UTC) with this repository's `px402` command, run by Bun from source, and an agent profile funded
+beforehand. The npm builds are tested on Node and Bun without funds ([`scripts/smoke.mjs`](scripts/smoke.mjs)); no paid
+devnet call has been made on Node yet.
 
 | Call | Result | Transaction |
 |---|---|---|
@@ -111,12 +130,20 @@ send no telemetry. Funding an agent from a public wallet is visible on chain.
 
 ## Development
 
+Development uses Bun; the packages it builds run on Node and Bun.
+
 ```bash
 bun install
 ```
 
 ```bash
-bun run lint && bun run format:check && bun run typecheck && bun test
+bun run build && bun run lint && bun run format:check && bun run typecheck && bun test
+```
+
+To check the packed packages the way a user installs them (`npm`, `pnpm`, `yarn` or `bun`):
+
+```bash
+bun run test:install npm
 ```
 
 This repository is published from the private px402 monorepo, which stays the source of truth. See

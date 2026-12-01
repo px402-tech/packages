@@ -4,8 +4,10 @@ The agent side of px402: a wallet whose payments are Helius Privacy Rings privat
 pays for a call, proves the payment to the provider, and retries the claim until it is served.
 
 ```bash
-bun add @px402-tech/sdk
+npm install @px402-tech/sdk
 ```
+
+Or `pnpm add`, `yarn add` or `bun add`.
 
 ## Main exports
 
@@ -37,6 +39,7 @@ bun add @px402-tech/sdk
 | `PX402_MCP_URL` | no | The MCP connector `px402 hosted` signs in to (default `https://devnet.mcp.px402.tech/mcp`) |
 | `PX402_MCP_CLIENT_ID` | no | Its OAuth client id, a metadata document URL; the devnet default is px402's own |
 
-The SDK sends no telemetry. Requires Bun 1.4.4 or later (the journal uses `bun:sqlite`).
+The SDK sends no telemetry. Requires Node 22.13 or later, or Bun 1.4.4 or later. The journal uses the runtime's built-in
+SQLite (`node:sqlite` or `bun:sqlite`); Node may print one warning that it is experimental.
 
 License: Apache-2.0.

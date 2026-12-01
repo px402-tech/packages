@@ -7,8 +7,10 @@
   ],
   "type": "module",
   "scripts": {
+    "build": "bun scripts/build.ts",
     "typecheck": "bun run --filter '*' typecheck",
     "test": "bun test",
+    "test:install": "bun scripts/test-install.ts",
     "lint": "oxlint --deny-warnings",
     "format": "oxfmt --write",
     "format:check": "oxfmt --check"

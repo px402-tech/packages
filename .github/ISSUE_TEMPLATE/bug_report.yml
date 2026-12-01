@@ -32,9 +32,9 @@ body:
   - type: input
     id: environment
     attributes:
-      label: Bun version and operating system
-      description: The output of `bun --version`, and your operating system.
-      placeholder: Bun 1.4.4, macOS 15
+      label: Runtime, package manager and operating system
+      description: The output of `node --version` or `bun --version`, the package manager you installed with, and your operating system.
+      placeholder: Node 24.10.0, pnpm 10, macOS 15
     validations:
       required: true
   - type: dropdown

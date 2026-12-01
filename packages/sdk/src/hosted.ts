@@ -5,6 +5,8 @@
 // client, PKCE S256, a 127.0.0.1 redirect, the px402 sign-in and consent page in the browser. Every command is then one
 // MCP tools/call, so the CLI can do exactly what the connector allows and nothing more: caps only go down here.
 // No telemetry, and no token is ever printed.
+import { createServer } from "node:http";
+import type { AddressInfo } from "node:net";
 import { createHash, randomBytes } from "node:crypto";
 import { mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -165,13 +167,37 @@ function sessionFrom(
   };
 }
 
-/** Accepts one browser redirect on 127.0.0.1; the real CLI uses Bun.serve, tests can pass their own. */
-export type CallbackListener = (handle: (url: URL) => Response) => { readonly port: number; stop(): void };
+export interface CallbackServer {
+  readonly port: number;
+  stop(): void;
+}
 
-const bunListener: CallbackListener = (handle) => {
-  const server = Bun.serve({ hostname: "127.0.0.1", port: 0, fetch: (req) => handle(new URL(req.url)) });
+/** Accepts one browser redirect on 127.0.0.1; the real CLI uses an HTTP server, tests can pass their own. */
+export type CallbackListener = (handle: (url: URL) => Response) => CallbackServer | Promise<CallbackServer>;
+
+/** node:http, which Node and Bun both provide. */
+export const httpListener: CallbackListener = async (handle) => {
+  const server = createServer((req, res) => {
+    void (async () => {
+      const response = handle(new URL(req.url ?? "/", "http://127.0.0.1"));
+      const body = await response.text();
+      // One answer per connection, so a browser's kept-alive socket cannot hold the CLI open after the sign-in.
+      res.writeHead(response.status, { ...Object.fromEntries(response.headers), connection: "close" });
+      res.end(body);
+    })().catch(() => res.destroy());
+  });
+  await new Promise<void>((resolve, reject) => {
+    server.once("error", reject);
+    server.listen(0, "127.0.0.1", () => resolve());
+  });
   // A graceful stop: the page answering the browser still goes out when the sign-in ends on that same request.
-  return { port: server.port as number, stop: () => void server.stop() };
+  return {
+    port: (server.address() as AddressInfo).port,
+    stop: () => {
+      server.close();
+      server.closeIdleConnections();
+    },
+  };
 };
 
 const page = (kind: CallbackPageKind, connectorHost: string, status = 200): Response =>
@@ -233,7 +259,7 @@ export async function hostedLogin(opts: HostedLoginOptions): Promise<HostedSessi
   let settle: (r: { code: string } | { error: AgentError }) => void = () => undefined;
   const result = new Promise<{ code: string } | { error: AgentError }>((resolve) => (settle = resolve));
   const host = new URL(opts.mcpUrl).host;
-  const listener = (opts.listen ?? bunListener)((url) => {
+  const listener = await (opts.listen ?? httpListener)((url) => {
     if (url.pathname !== "/callback") return new Response("Not found", { status: 404 });
     // Anything without our state is not the answer to this sign-in: ignore it and keep waiting for the real one.
     if (url.searchParams.get("state") !== state) return page("foreign", host, 400);

@@ -10,10 +10,10 @@
     "directory": "packages/cli"
   },
   "bin": {
-    "px402": "./bin/px402.ts"
+    "px402": "dist/px402.js"
   },
   "files": [
-    "bin",
+    "dist",
     "README.md",
     "LICENSE"
   ],
@@ -22,12 +22,14 @@
     "access": "public"
   },
   "scripts": {
-    "typecheck": "tsc -p tsconfig.json"
+    "typecheck": "tsc -p tsconfig.json",
+    "prepublishOnly": "bun ../../scripts/build.ts"
   },
   "dependencies": {
-    "@px402-tech/sdk": "workspace:*"
+    "@px402-tech/sdk": "0.1.0"
   },
   "engines": {
-    "bun": ">=1.4.4"
+    "bun": ">=1.4.4",
+    "node": "^22.13.0 || >=24"
   }
 }
