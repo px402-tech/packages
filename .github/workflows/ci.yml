@@ -57,9 +57,10 @@ jobs:
         with:
           node-version: ${{ matrix.node }}
 
-      # Ships with Node, and provides the pinned pnpm and Yarn without a global install.
+      # Corepack provides pnpm and Yarn. The release bundled with Node 22.13.0 does not have the key pnpm's releases are
+      # signed with now, so a newer one replaces it. 0.35 and later no longer support that Node version.
       - if: matrix.manager == 'pnpm' || matrix.manager == 'yarn'
-        run: corepack enable
+        run: npm install -g corepack@0.34.7 && corepack enable
 
       - run: bun install --frozen-lockfile
 
