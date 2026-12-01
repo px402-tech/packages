@@ -1,12 +1,12 @@
 // file: packages/sdk/src/journal.ts
-// The local payment journal: bun:sqlite, UNIQUE(nonce), caps checked and reserved in one transaction.
+// The local payment journal: SQLite, UNIQUE(nonce), caps checked and reserved in one transaction.
 // BEGIN IMMEDIATE takes SQLite's write lock before the spend is read, so concurrent processes on the same file
 // serialize on it (the "file lock"): two processes cannot both see room under a cap and both reserve.
-import { Database } from "bun:sqlite";
 import { mkdirSync } from "node:fs";
 import { dirname } from "node:path";
 import type { TxSignature } from "@px402-tech/types";
 import { evaluateCaps, type CapsPolicy } from "./caps";
+import { openSqlite } from "./sqlite";
 import type { HistoryFilter, LocalPayment, LocalPaymentStatus } from "./wallet";
 
 export interface PaymentJournal {
@@ -84,12 +84,13 @@ const toPayment = (r: Row): LocalPayment => ({
 export function openJournal(opts: OpenJournalOptions): JournalHandle {
   const now = opts.now ?? (() => new Date());
   if (opts.path !== ":memory:") mkdirSync(dirname(opts.path), { recursive: true, mode: 0o700 });
-  // safeIntegers: amounts are int64 base units and come back as bigint, never a lossy number.
-  const db = new Database(opts.path, { create: true, safeIntegers: true });
-  db.run("PRAGMA journal_mode = WAL");
-  db.run("PRAGMA synchronous = FULL");
-  db.run("PRAGMA busy_timeout = 10000");
-  db.run(`CREATE TABLE IF NOT EXISTS payments (
+  const db = openSqlite(opts.path);
+  const execute = (sql: string): void => db.query(sql).run();
+  // busy_timeout first: switching to WAL needs a lock another process may hold while it opens the same file.
+  execute("PRAGMA busy_timeout = 10000");
+  execute("PRAGMA journal_mode = WAL");
+  execute("PRAGMA synchronous = FULL");
+  execute(`CREATE TABLE IF NOT EXISTS payments (
     nonce TEXT NOT NULL UNIQUE,
     origin TEXT NOT NULL,
     route_id TEXT NOT NULL,
@@ -101,10 +102,10 @@ export function openJournal(opts: OpenJournalOptions): JournalHandle {
     created_at INTEGER NOT NULL,
     updated_at INTEGER NOT NULL
   )`);
-  db.run("CREATE INDEX IF NOT EXISTS payments_created_at_idx ON payments (created_at)");
+  execute("CREATE INDEX IF NOT EXISTS payments_created_at_idx ON payments (created_at)");
 
   const sum = (sql: string, ...params: (string | bigint)[]): bigint => {
-    const row = db.query<{ total: bigint | null }, (string | bigint)[]>(sql).get(...params);
+    const row = db.query<{ total: bigint | null }>(sql).get(...params);
     return row?.total ?? 0n;
   };
 
@@ -124,8 +125,8 @@ export function openJournal(opts: OpenJournalOptions): JournalHandle {
     };
   };
 
-  const rereserveTx = db.transaction((input: { nonce: string; origin: string; routeId: string; amountBase: bigint; traceId: string }) => {
-    const row = db.query<Row, [string]>("SELECT * FROM payments WHERE nonce = ?").get(input.nonce);
+  const rereserveTx = (input: { nonce: string; origin: string; routeId: string; amountBase: bigint; traceId: string }) => {
+    const row = db.query<Row>("SELECT * FROM payments WHERE nonce = ?").get(input.nonce);
     if (row === null || row.status !== "reserved" || row.signature !== null) return "not_replaceable" as const;
     const t = BigInt(now().getTime());
     const verdict = evaluateCaps(opts.caps, {
@@ -141,9 +142,9 @@ export function openJournal(opts: OpenJournalOptions): JournalHandle {
       "UPDATE payments SET origin = ?, route_id = ?, amount_base = ?, trace_id = ?, created_at = ?, updated_at = ? WHERE nonce = ?",
     ).run(input.origin, input.routeId, input.amountBase, input.traceId, t, t, input.nonce);
     return "reserved" as const;
-  });
+  };
 
-  const reserveTx = db.transaction((input: { nonce: string; origin: string; routeId: string; amountBase: bigint; traceId: string }) => {
+  const reserveTx = (input: { nonce: string; origin: string; routeId: string; amountBase: bigint; traceId: string }) => {
     const exists = db.query("SELECT 1 AS one FROM payments WHERE nonce = ?").get(input.nonce);
     if (exists !== null) return "duplicate" as const;
     const t = BigInt(now().getTime());
@@ -154,7 +155,7 @@ export function openJournal(opts: OpenJournalOptions): JournalHandle {
       "INSERT INTO payments (nonce, origin, route_id, amount_base, trace_id, status, created_at, updated_at) VALUES (?, ?, ?, ?, ?, 'reserved', ?, ?)",
     ).run(input.nonce, input.origin, input.routeId, input.amountBase, input.traceId, t, t);
     return "reserved" as const;
-  });
+  };
 
   const update = (nonce: string, set: string, params: (string | bigint | null)[], onlyFrom?: readonly LocalPaymentStatus[]): void => {
     const guard = onlyFrom === undefined ? "" : ` AND status IN (${onlyFrom.map((s) => `'${s}'`).join(",")})`;
@@ -163,11 +164,11 @@ export function openJournal(opts: OpenJournalOptions): JournalHandle {
 
   return {
     async reserve(input) {
-      // .immediate(): BEGIN IMMEDIATE, so the spend is read under the write lock.
-      return reserveTx.immediate(input);
+      // immediate(): BEGIN IMMEDIATE, so the spend is read under the write lock.
+      return db.immediate(() => reserveTx(input));
     },
     async rereserve(input) {
-      return rereserveTx.immediate(input);
+      return db.immediate(() => rereserveTx(input));
     },
     async markSubmitted(nonce, signature) {
       update(nonce, "status = 'submitted', signature = ?", [signature], ["reserved"]);
@@ -182,7 +183,7 @@ export function openJournal(opts: OpenJournalOptions): JournalHandle {
       return sum(`SELECT SUM(amount_base) AS total FROM payments WHERE ${COUNTED} AND created_at >= ?`, BigInt(t.getTime()));
     },
     get(nonce) {
-      const r = db.query<Row, [string]>("SELECT * FROM payments WHERE nonce = ?").get(nonce);
+      const r = db.query<Row>("SELECT * FROM payments WHERE nonce = ?").get(nonce);
       return r === null ? undefined : toPayment(r);
     },
     history(filter) {
@@ -202,7 +203,7 @@ export function openJournal(opts: OpenJournalOptions): JournalHandle {
       }
       const sql = `SELECT * FROM payments${where.length === 0 ? "" : ` WHERE ${where.join(" AND ")}`} ORDER BY created_at DESC`;
       return db
-        .query<Row, (string | bigint)[]>(sql)
+        .query<Row>(sql)
         .all(...params)
         .map(toPayment);
     },

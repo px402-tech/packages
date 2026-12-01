@@ -1,6 +1,7 @@
 // file: packages/sdk/src/hosted-cli.ts
 // `px402 hosted ...`: the hosted-agent commands, each one MCP tool call on the px402 connector (hosted.ts). Needs no
 // profile, key or passphrase, only `px402 hosted login` once per machine. Provider content is printed as untrusted data.
+import { spawn } from "node:child_process";
 import { parseUsdc } from "./amount";
 import type { CliIo } from "./cli";
 import { PX402_CLI_CLIENT_ID } from "@px402-tech/types";
@@ -45,8 +46,12 @@ export interface HostedArgs {
 export function openInBrowser(url: string): void {
   const cmd =
     process.platform === "darwin" ? ["open", url] : process.platform === "win32" ? ["cmd", "/c", "start", "", url] : ["xdg-open", url];
+  const [file, ...args] = cmd as [string, ...string[]];
   try {
-    Bun.spawn(cmd, { stdout: "ignore", stderr: "ignore" });
+    const child = spawn(file, args, { stdio: "ignore", detached: true });
+    // A missing launcher arrives as an event, not a throw, and unhandled it would end the CLI mid sign-in.
+    child.on("error", () => undefined);
+    child.unref();
   } catch {
     // No browser launcher: the URL is already on the screen.
   }

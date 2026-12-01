@@ -18,7 +18,7 @@ What that means for a pull request:
 
 ## Rules the code follows
 
-- Bun only, exact dependency versions, `bun.lock` only.
+- Develop with Bun: exact dependency versions, `bun.lock` only. The published code must also run on Node 22.13 or later.
 - TypeScript `strict`. No `any` without a comment saying why.
 - The SDK and CLI send no telemetry, and never log a key, a seed, a passphrase or an RPC URL with an API key in it.
 - The SDK never sets `owner` on a transfer: the sender proof needs the agent key as the public signer.
@@ -30,5 +30,5 @@ bun install
 ```
 
 ```bash
-bun run lint && bun run format:check && bun run typecheck && bun test
+bun run build && bun run lint && bun run format:check && bun run typecheck && bun test
 ```

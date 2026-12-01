@@ -21,6 +21,7 @@ Never include a passphrase, key, seed, token or API key, in the code, the tests,
 
 ## Checks
 
+- [ ] `bun run build`
 - [ ] `bun run lint`
 - [ ] `bun run format:check`
 - [ ] `bun run typecheck`
@@ -31,7 +32,7 @@ Never include a passphrase, key, seed, token or API key, in the code, the tests,
 
 ## Rules the code follows
 
-- [ ] Bun only: exact dependency versions, and `bun.lock` is the only lockfile
+- [ ] Exact dependency versions, `bun.lock` is the only lockfile, and nothing new that only Bun can run
 - [ ] TypeScript `strict`, and no `any` without a comment saying why
 - [ ] No telemetry, and nothing logs a key, seed, passphrase or an RPC URL with its API key
 - [ ] No transfer sets `owner` (the sender proof needs the agent key as the public signer)

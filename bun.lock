@@ -15,10 +15,10 @@
       "name": "@px402-tech/cli",
       "version": "0.1.0",
       "bin": {
-        "px402": "./bin/px402.ts",
+        "px402": "dist/px402.js",
       },
       "dependencies": {
-        "@px402-tech/sdk": "workspace:*",
+        "@px402-tech/sdk": "0.1.0",
       },
     },
     "packages/sdk": {
@@ -26,7 +26,7 @@
       "version": "0.1.0",
       "dependencies": {
         "@heliuslabs/spr": "0.9.0-alpha",
-        "@px402-tech/types": "workspace:*",
+        "@px402-tech/types": "0.1.0",
         "@solana/kit": "8.6.0",
         "@x402/core": "2.30.0",
         "@x402/fetch": "2.30.0",

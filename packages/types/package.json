@@ -10,20 +10,28 @@
     "directory": "packages/types"
   },
   "files": [
-    "src",
+    "dist",
     "README.md",
     "LICENSE"
   ],
   "type": "module",
+  "types": "./dist/index.d.ts",
   "exports": {
-    ".": "./src/index.ts",
-    "./turnkey": "./src/turnkey.ts"
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./turnkey": {
+      "types": "./dist/turnkey.d.ts",
+      "default": "./dist/turnkey.js"
+    }
   },
   "publishConfig": {
     "access": "public"
   },
   "scripts": {
-    "typecheck": "tsc -p tsconfig.json"
+    "typecheck": "tsc -p tsconfig.json",
+    "prepublishOnly": "bun ../../scripts/build.ts"
   },
   "dependencies": {
     "zod": "4.6.7"
@@ -32,6 +40,7 @@
     "@x402/core": "2.30.0"
   },
   "engines": {
-    "bun": ">=1.4.4"
+    "bun": ">=1.4.4",
+    "node": "^22.13.0 || >=24"
   }
 }

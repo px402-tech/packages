@@ -3,8 +3,10 @@
 Wire types and zod schemas of the public px402 API, the same ones the px402 server validates against.
 
 ```bash
-bun add @px402-tech/types
+npm install @px402-tech/types
 ```
+
+Or `pnpm add`, `yarn add` or `bun add`.
 
 What is in it:
 
@@ -18,6 +20,6 @@ What is in it:
 | Turnkey | `generateTurnkeyApiKey`, `stampTurnkeyRequest`, `turnkeyCall` (WebCrypto only, no Turnkey SDK) |
 | Encoding | `encodeBase58`, `decodeBase58`, `fingerprintOfBytes` |
 
-Amounts are base-unit decimal strings on the wire and `bigint` in process. Requires Bun 1.4.4 or later.
+Amounts are base-unit decimal strings on the wire and `bigint` in process. Runs on Node 22.13 or later, and Bun.
 
 License: Apache-2.0.

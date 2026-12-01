@@ -9,6 +9,7 @@ Public client packages for px402 (private x402 on Solana, devnet only), publishe
 | `packages/types` | `@px402-tech/types`: wire types and zod schemas of the public API |
 | `packages/sdk` | `@px402-tech/sdk`: agent wallet, paid fetch, caps, journal, platform client, and `runCli` |
 | `packages/cli` | `@px402-tech/cli`: the `px402` bin, a thin wrapper over `runCli` |
+| `scripts/` | `build.ts` (writes each `dist/`), `smoke.mjs` and `test-install.ts` (installs the packed packages) |
 
 ## Invariants
 
@@ -18,15 +19,19 @@ Public client packages for px402 (private x402 on Solana, devnet only), publishe
    API does not belong here; propose it upstream instead.
 3. The SDK and CLI send no telemetry and never set `owner` on a transfer (the sender proof needs the agent key as the
    public signer).
-4. Bun only, exact version pins, `bun.lock` only.
+4. Developed with Bun only, exact version pins, `bun.lock` only. What is published must run on Node (22.13 or later) as
+   well as Bun: no `Bun.*` or `bun:` use outside `sdk/src/sqlite.ts`, which picks the runtime's own SQLite.
+   `scripts/smoke.mjs` is the check; extend it when something runtime-specific is added.
 
 ## Commands
 
 ```sh
 bun install
+bun run build                # before typecheck and test: the packages import each other's dist
 bun run lint
 bun run format:check
 bun run typecheck
 bun test
-bun packages/cli/bin/px402.ts --help
+bun run test:install npm     # also pnpm, yarn, bun
+node packages/cli/dist/px402.js --help
 ```

@@ -280,10 +280,16 @@ describe("the ./turnkey subpath export", () => {
     expect(new Bun.Transpiler({ loader: "ts" }).scanImports(text)).toEqual([]);
     expect(/^\s*(import|export)\s[^;]*\sfrom\s/m.test(text)).toBe(false);
   });
-  test("the package resolves @px402-tech/types/turnkey to the same module", async () => {
-    const pkg = (await Bun.file(new URL("../package.json", import.meta.url)).json()) as { exports: Record<string, string> };
-    expect(pkg.exports["./turnkey"]).toBe("./src/turnkey.ts");
+  test("the package resolves @px402-tech/types/turnkey with the same exports", async () => {
+    // This tree exports the source; the published package exports what it builds from it.
+    const pkg = (await Bun.file(new URL("../package.json", import.meta.url)).json()) as {
+      exports: Record<string, string | { default: string }>;
+    };
+    const target = pkg.exports["./turnkey"]!;
+    expect(["./src/turnkey.ts", "./dist/turnkey.js"]).toContain(typeof target === "string" ? target : target.default);
     const sub = await import("@px402-tech/types/turnkey");
-    expect(sub.stampTurnkeyRequest).toBe(stampTurnkeyRequest);
+    // Built output is a separate module from the source, so the exports are compared, not the function objects.
+    expect(Object.keys(sub).sort()).toEqual(Object.keys(await import("../src/turnkey")).sort());
+    expect(typeof sub.stampTurnkeyRequest).toBe(typeof stampTurnkeyRequest);
   });
 });
