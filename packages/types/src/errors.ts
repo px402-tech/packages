@@ -86,9 +86,8 @@ export const ERROR_CATALOG = {
     retryable: false,
     message: "The signature does not prove control of the address; get a new challenge and sign again",
   },
-  WALLET_SIGNATURE_QUOTA_EXHAUSTED: { status: 429, retryable: false, message: "Your monthly hosted signature quota is used up" },
-  // Covers the service's own monthly budget and a quota refusal from the signer provider, whose reset date is not known,
-  // so the message promises none.
+  // A quota refusal from the signer provider, whose reset date is not known, so the message promises none. Also answers a
+  // hosted signing attempt once the operator has removed access.defaults (every limited action fails closed).
   WALLET_SIGNATURE_BUDGET_EXHAUSTED: {
     status: 503,
     retryable: false,
@@ -112,7 +111,6 @@ export const ERROR_CATALOG = {
   // account, so it leaks nothing; /me still answers so the app can say why.
   PLATFORM_ACCOUNT_BLOCKED: { status: 403, retryable: false, message: "This account is blocked; contact px402 to restore it" },
   PLATFORM_DOMAIN_LIMIT: { status: 409, retryable: false, message: "Domain limit reached for this organization" },
-  PLATFORM_INVITE_LIMIT: { status: 409, retryable: false, message: "You have made all the invite codes you may" },
 } as const satisfies Record<string, ErrorSpec>;
 
 export type ErrorCode = keyof typeof ERROR_CATALOG;
