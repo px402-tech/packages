@@ -1,6 +1,6 @@
 {
   "name": "@px402-tech/types",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Wire types and zod schemas of the public px402 API",
   "homepage": "https://github.com/px402-tech/packages/tree/main/packages/types#readme",
   "license": "Apache-2.0",

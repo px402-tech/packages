@@ -1,6 +1,6 @@
 {
   "name": "@px402-tech/cli",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "The px402 command: private x402 agent wallet and provider platform CLI",
   "homepage": "https://github.com/px402-tech/packages/tree/main/packages/cli#readme",
   "license": "Apache-2.0",
@@ -26,7 +26,7 @@
     "prepublishOnly": "bun ../../scripts/build.ts"
   },
   "dependencies": {
-    "@px402-tech/sdk": "0.1.0"
+    "@px402-tech/sdk": "0.2.0"
   },
   "engines": {
     "bun": ">=1.4.4",

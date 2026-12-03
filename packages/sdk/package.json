@@ -1,6 +1,6 @@
 {
   "name": "@px402-tech/sdk",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "px402 agent SDK: private x402 payments on Solana with Helius Privacy Rings",
   "homepage": "https://github.com/px402-tech/packages/tree/main/packages/sdk#readme",
   "license": "Apache-2.0",
@@ -31,7 +31,7 @@
   },
   "dependencies": {
     "@heliuslabs/spr": "0.9.0-alpha",
-    "@px402-tech/types": "0.1.0",
+    "@px402-tech/types": "0.2.0",
     "@solana/kit": "8.6.0",
     "@x402/core": "2.30.0",
     "@x402/fetch": "2.30.0",
