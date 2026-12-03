@@ -346,10 +346,10 @@ export const AdminProviderApproveRequestSchema = AdminReasonRequestSchema.extend
 export type AdminProviderApproveRequest = z.infer<typeof AdminProviderApproveRequestSchema>;
 
 export const AdminActionResponseSchema = z.strictObject({
-  subjectType: z.enum(["org", "provider", "route_version", "route"]),
+  subjectType: z.enum(["org", "provider", "route_version", "route", "invite"]),
   subjectId: z.string(),
-  /** The subject's state after the action: an org or provider status, or live, rejected, disabled or enabled. */
-  status: z.enum(["pending", "approved", "rejected", "suspended", "live", "disabled", "enabled"]),
+  /** The subject's state after the action: an org or provider status, or live, rejected, disabled, enabled or revoked. */
+  status: z.enum(["pending", "approved", "rejected", "suspended", "live", "disabled", "enabled", "revoked"]),
 });
 export type AdminActionResponse = z.infer<typeof AdminActionResponseSchema>;
 
@@ -431,37 +431,9 @@ export const DiscoveryResponseSchema = z.strictObject({
 });
 export type DiscoveryResponse = z.infer<typeof DiscoveryResponseSchema>;
 
-// Invite codes (0010)
+// Invite codes (0010). Codes are minted only by the operator (0017); users never list or make them.
 
 export const INVITE_STATUS_VALUES = ["open", "used", "revoked", "expired"] as const;
-
-const InviteCodePlainSchema = z.string().regex(/^[0-9A-HJKMNP-TV-Z]{4}(-[0-9A-HJKMNP-TV-Z]{4}){3}$/);
-
-export const InviteSchema = z.strictObject({
-  id: UlidSchema,
-  status: z.enum(INVITE_STATUS_VALUES),
-  createdAt: IsoDateTimeSchema,
-  expiresAt: IsoDateTimeSchema,
-  redeemedAt: IsoDateTimeSchema.nullable(),
-  /** Present while the code is still open and was made after 0011; null once used, revoked, or from before plaintext was kept. */
-  code: InviteCodePlainSchema.nullable(),
-});
-export type InviteView = z.infer<typeof InviteSchema>;
-
-/** GET /platform/invites: the caller's own codes, newest first, and how many more they may make. */
-export const InvitesResponseSchema = z.strictObject({
-  invites: z.array(InviteSchema),
-  /** Codes held that count against the limit (every one not revoked), and the limit. */
-  allowance: z.strictObject({ held: count, limit: count }),
-});
-export type InvitesResponse = z.infer<typeof InvitesResponseSchema>;
-
-/** POST /platform/invites (empty body): returns the new code; open codes also keep it for later GET /invites. */
-export const CreateInviteResponseSchema = z.strictObject({
-  invite: InviteSchema,
-  code: InviteCodePlainSchema,
-});
-export type CreateInviteResponse = z.infer<typeof CreateInviteResponseSchema>;
 
 /**
  * POST /platform/invites/check (public, rate-limited): the join form asks before Turnkey creates a sub-org. Does not
