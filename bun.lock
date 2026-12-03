@@ -13,20 +13,20 @@
     },
     "packages/cli": {
       "name": "@px402-tech/cli",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "bin": {
         "px402": "dist/px402.js",
       },
       "dependencies": {
-        "@px402-tech/sdk": "0.1.0",
+        "@px402-tech/sdk": "0.2.0",
       },
     },
     "packages/sdk": {
       "name": "@px402-tech/sdk",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "dependencies": {
         "@heliuslabs/spr": "0.9.0-alpha",
-        "@px402-tech/types": "0.1.0",
+        "@px402-tech/types": "0.2.0",
         "@solana/kit": "8.6.0",
         "@x402/core": "2.30.0",
         "@x402/fetch": "2.30.0",
@@ -38,7 +38,7 @@
     },
     "packages/types": {
       "name": "@px402-tech/types",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "dependencies": {
         "zod": "4.6.7",
       },
